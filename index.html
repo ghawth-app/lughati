@@ -1,0 +1,1392 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#060B16">
+<title>لغتي — مدرّسك في عشر لغات</title>
+<meta name="description" content="لغتي: مدرّس لغات ذكي بالعربي. ترجمة حسب مستواك، معاني الكلمات، وشرح القواعد بالتفصيل — عشر لغات.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230E1726'/%3E%3Ctext x='32' y='45' font-size='36' font-family='sans-serif' fill='%23E3B566' text-anchor='middle'%3E%D9%84%3C/text%3E%3C/svg%3E">
+<style>
+/* ================= لسان — الستايل =================
+   سكيم «حبر وذهب»: ليل كحلي + أزرق فاتح + ذهبي
+   #060B16  #0E1726  #1B2942  #4C9AFF  #E3B566  #F2F5FA  #93A2B8
+   =================================================== */
+
+:root{
+  --ink:#060B16;
+  --surface:#0E1726;
+  --card:#131F33;
+  --line:#1B2942;
+  --line-soft:rgba(255,255,255,.07);
+  --blue:#4C9AFF;
+  --blue-deep:#2E6FE0;
+  --gold:#E3B566;
+  --text:#F2F5FA;
+  --muted:#93A2B8;
+  --green:#38D39F;
+  --red:#FF6B6B;
+  --radius:20px;
+  --radius-sm:14px;
+  --shadow:0 18px 50px rgba(0,0,0,.45);
+  --font:'Tajawal',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;height:100%}
+body{
+  font-family:var(--font);
+  background:var(--ink);
+  color:var(--text);
+  overscroll-behavior-y:none;
+  -webkit-font-smoothing:antialiased;
+}
+button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit}
+input,textarea{font-family:inherit}
+.hidden{display:none !important}
+
+/* ---------------- شاشة اختيار اللغة ---------------- */
+.onboard{
+  position:fixed;inset:0;overflow-y:auto;
+  background:
+    radial-gradient(1200px 600px at 80% -10%, rgba(76,154,255,.16), transparent 60%),
+    radial-gradient(900px 500px at 10% 110%, rgba(227,181,102,.12), transparent 60%),
+    var(--ink);
+  padding:calc(28px + env(safe-area-inset-top)) 20px calc(28px + env(safe-area-inset-bottom));
+  display:flex;justify-content:center;
+}
+.glow{position:fixed;border-radius:50%;filter:blur(80px);pointer-events:none;opacity:.5}
+.glow-a{width:320px;height:320px;background:rgba(76,154,255,.35);top:-120px;right:-80px}
+.glow-b{width:280px;height:280px;background:rgba(227,181,102,.22);bottom:-100px;left:-90px}
+.onboard-inner{width:100%;max-width:520px;position:relative;z-index:1;display:flex;flex-direction:column}
+.brand-lg{display:flex;align-items:center;gap:12px;margin-bottom:26px}
+.brand-mark-lg{
+  width:52px;height:52px;border-radius:16px;display:grid;place-items:center;
+  background:linear-gradient(145deg,#1B2942,#0E1726);
+  border:1px solid rgba(227,181,102,.45);
+  color:var(--gold);font-size:26px;font-weight:800;
+  box-shadow:0 8px 24px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.06);
+}
+.brand-word{font-size:26px;font-weight:800;letter-spacing:.5px}
+.onboard-title{font-size:30px;line-height:1.35;margin:0 0 10px;font-weight:800}
+.onboard-sub{margin:0 0 24px;color:var(--muted);font-size:15px;line-height:1.85}
+.lang-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.lang-card{
+  position:relative;display:flex;align-items:center;gap:12px;
+  padding:16px 14px;border-radius:18px;text-align:right;
+  background:linear-gradient(160deg, rgba(255,255,255,.055), rgba(255,255,255,.02));
+  border:1px solid var(--line-soft);
+  transition:transform .18s ease, border-color .18s ease, background .18s ease;
+  overflow:hidden;
+}
+.lang-card:active{transform:scale(.97)}
+.lang-card:hover{border-color:rgba(76,154,255,.45);background:linear-gradient(160deg, rgba(76,154,255,.12), rgba(255,255,255,.02))}
+.lang-card.is-current{border-color:rgba(227,181,102,.6);background:linear-gradient(160deg, rgba(227,181,102,.14), rgba(255,255,255,.02))}
+.lang-code{
+  width:44px;height:44px;flex:0 0 auto;border-radius:13px;display:grid;place-items:center;
+  font-size:13px;font-weight:800;letter-spacing:.5px;color:#E9DDBF;
+  background:linear-gradient(150deg, rgba(227,181,102,.18), rgba(76,154,255,.12));
+  border:1px solid rgba(227,181,102,.28);
+}
+.lang-meta{display:flex;flex-direction:column;gap:2px;min-width:0}
+.lang-name{font-size:15.5px;font-weight:700}
+.lang-native{font-size:12px;color:var(--muted);direction:ltr;text-align:right}
+.lang-card .check{position:absolute;top:10px;left:10px;width:18px;height:18px;border-radius:50%;background:var(--gold);color:#22160A;font-size:12px;display:grid;place-items:center;font-weight:800}
+.features{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}
+.feat{
+  padding:11px 10px;border-radius:14px;text-align:center;
+  background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);
+}
+.feat b{display:block;font-size:12.5px;font-weight:800;color:#F0DDB4;margin-bottom:3px}
+.feat span{font-size:11px;color:var(--muted);line-height:1.5}
+.onboard-foot{
+  margin-top:auto;padding-top:26px;display:flex;align-items:center;justify-content:center;gap:10px;
+  color:var(--muted);font-size:12.5px;flex-wrap:wrap
+}
+.dot{width:3px;height:3px;border-radius:50%;background:var(--muted);opacity:.6}
+
+/* ---------------- التطبيق ---------------- */
+.app{
+  position:fixed;inset:0;height:100dvh;display:flex;flex-direction:column;
+  background:
+    radial-gradient(900px 420px at 100% -10%, rgba(76,154,255,.10), transparent 60%),
+    var(--ink);
+  padding-top:env(safe-area-inset-top);
+}
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:12px 14px 10px;
+  background:linear-gradient(180deg, rgba(19,31,51,.75), rgba(6,11,22,0));
+  border-bottom:1px solid rgba(255,255,255,.03);
+}
+.topbar-right,.topbar-left{display:flex;align-items:center;gap:8px}
+.icon-btn{
+  width:38px;height:38px;border-radius:12px;display:grid;place-items:center;
+  background:rgba(255,255,255,.05);border:1px solid var(--line-soft);color:var(--text);
+  transition:background .15s ease;
+}
+.icon-btn:hover{background:rgba(255,255,255,.1)}
+.brand-sm{display:flex;align-items:center;gap:9px}
+.brand-mark-sm{
+  width:34px;height:34px;border-radius:11px;display:grid;place-items:center;
+  background:linear-gradient(145deg,#1B2942,#0E1726);border:1px solid rgba(227,181,102,.4);
+  color:var(--gold);font-weight:800;font-size:18px;
+}
+.brand-txt{display:flex;flex-direction:column;line-height:1.25}
+.brand-name-sm{font-size:15px;font-weight:800}
+.brand-lang{font-size:11.5px;color:var(--muted)}
+.pill{
+  display:flex;align-items:center;gap:5px;height:38px;padding:0 13px;border-radius:12px;
+  background:rgba(76,154,255,.12);border:1px solid rgba(76,154,255,.32);color:#CFE0FF;
+  font-size:13.5px;font-weight:700;
+}
+.pill:active{transform:scale(.97)}
+
+/* شريط اللغات */
+.langbar{
+  display:flex;gap:8px;padding:4px 14px 10px;overflow-x:auto;scrollbar-width:none;
+  border-bottom:1px solid var(--line-soft);
+}
+.langbar::-webkit-scrollbar{display:none}
+.tab{
+  flex:0 0 auto;display:flex;align-items:center;gap:6px;
+  padding:7px 13px;border-radius:999px;font-size:13px;font-weight:600;color:var(--muted);
+  background:rgba(255,255,255,.04);border:1px solid transparent;white-space:nowrap;
+}
+.tab.active{color:#0B1220;background:linear-gradient(180deg,#F3D79A,var(--gold));font-weight:800}
+.tab .tflag{font-size:11px;font-weight:800;opacity:.85;letter-spacing:.4px}
+.tab.active .tflag{opacity:.75}
+
+/* المحادثة */
+.chat{
+  flex:1;min-height:0;overflow-y:auto;padding:16px 14px 18px;display:flex;flex-direction:column;gap:14px;
+  scroll-behavior:smooth;
+  overflow-anchor:none;
+}
+.chat::-webkit-scrollbar{width:6px}
+.chat::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:99px}
+
+.welcome{padding:6px 4px 2px;display:flex;flex-direction:column;gap:14px}
+.welcome h2{margin:0;font-size:20px;font-weight:800;line-height:1.5}
+.welcome p{margin:0;color:var(--muted);font-size:14px;line-height:1.8}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{
+  padding:9px 13px;border-radius:12px;font-size:13px;color:#DCE7F7;
+  background:rgba(255,255,255,.05);border:1px solid var(--line-soft);text-align:right;line-height:1.5;
+}
+.chip:hover{border-color:rgba(76,154,255,.45);background:rgba(76,154,255,.1)}
+
+.msg{display:flex;gap:9px;max-width:100%}
+.msg .avatar{
+  width:30px;height:30px;border-radius:10px;flex:0 0 auto;display:grid;place-items:center;
+  font-size:14px;font-weight:800;
+}
+.msg.user{flex-direction:row-reverse}
+.msg.user .avatar{background:rgba(76,154,255,.18);border:1px solid rgba(76,154,255,.35);color:#BFD8FF}
+.msg.bot .avatar{background:linear-gradient(145deg,#1B2942,#0E1726);border:1px solid rgba(227,181,102,.4);color:var(--gold)}
+.bubble{
+  border-radius:18px;padding:12px 14px;font-size:14.5px;line-height:1.85;
+  max-width:min(88%,560px);word-wrap:break-word;
+}
+.msg.user .bubble{
+  background:linear-gradient(160deg,#2E6FE0,#1F4CA8);color:#fff;
+  border:1px solid rgba(120,175,255,.45);
+  border-bottom-left-radius:6px;box-shadow:0 8px 22px rgba(46,111,224,.28);
+}
+.msg.bot .bubble{
+  background:linear-gradient(160deg, rgba(227,181,102,.16), rgba(227,181,102,.07));
+  border:1px solid rgba(227,181,102,.34);border-bottom-right-radius:6px;
+  box-shadow:0 10px 26px rgba(0,0,0,.22);
+}
+.msg.bot .bubble > p{margin:0 0 10px}
+.msg.bot .bubble > p:last-child{margin-bottom:0}
+.bubble strong{color:#fff;font-weight:800}
+.bubble em{color:#D9C08A;font-style:normal;font-weight:700}
+
+/* كارت الجملة */
+.sent{
+  margin:11px 0;padding:13px 14px;border-radius:16px;
+  background:linear-gradient(155deg, rgba(76,154,255,.12), rgba(227,181,102,.06));
+  border:1px solid rgba(76,154,255,.24);
+}
+.sent-head{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.sent-target{
+  direction:ltr;text-align:left;font-size:18px;font-weight:800;line-height:1.5;color:#fff;flex:1;
+}
+.sent-pron{display:flex;align-items:center;gap:8px;margin-top:9px;font-size:13.5px;color:#F0DDB4}
+.pron-label{
+  font-size:10.5px;padding:2px 7px;border-radius:6px;background:rgba(227,181,102,.16);
+  color:#E9C98A;font-weight:800;flex:0 0 auto;
+}
+.sent-ar{margin-top:8px;font-size:14.5px;color:#D6E2F2;line-height:1.75}
+.play{
+  width:32px;height:32px;flex:0 0 auto;border-radius:10px;display:grid;place-items:center;
+  background:rgba(255,255,255,.07);border:1px solid var(--line-soft);color:#CFE0FF;
+}
+.play:hover{background:rgba(76,154,255,.2)}
+.play.on{color:var(--gold);border-color:rgba(227,181,102,.5)}
+
+/* جدول الكلمات */
+.words{margin:11px 0 4px;display:flex;flex-direction:column;gap:7px}
+.word-row{
+  display:flex;flex-direction:column;gap:4px;
+  padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.04);
+  border-right:2px solid rgba(76,154,255,.45);
+}
+.word-row .w{direction:ltr;text-align:left;font-weight:800;font-size:15px;color:#fff}
+.word-row .a{color:#D6E2F2;font-size:13.5px}
+.word-sub{display:flex;gap:9px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.word-sub .pron{color:var(--gold)}
+
+/* أقسام الشرح */
+.sec{margin:12px 0}
+.sec h4{margin:0 0 6px;font-size:14.5px;color:var(--gold);font-weight:800}
+.sec p{margin:0;font-size:14px;line-height:1.9;color:#DCE6F4;white-space:pre-wrap}
+.ex-table{margin:8px 0;display:flex;flex-direction:column;gap:6px}
+.ex-row{padding:9px 11px;border-radius:11px;background:rgba(255,255,255,.035);border-right:3px solid rgba(227,181,102,.55)}
+.ex-row .t{direction:ltr;text-align:left;font-weight:700;font-size:14px}
+.ex-row .p{color:var(--gold);font-size:12.5px;margin-top:3px}
+.ex-row .a{color:#CBD8E8;font-size:13px;margin-top:3px}
+.mistake{padding:9px 11px;border-radius:11px;background:rgba(255,107,107,.07);border-right:3px solid rgba(255,107,107,.5);margin:6px 0}
+.mistake .wrong{color:#FF9C9C;text-decoration:line-through;direction:ltr;text-align:left;font-size:13.5px}
+.mistake .right{color:#8FE8C8;direction:ltr;text-align:left;font-size:14px;font-weight:700}
+.mistake .why{color:var(--muted);font-size:12.5px;margin-top:4px}
+.tip{
+  display:flex;gap:9px;align-items:flex-start;
+  margin-top:11px;padding:11px 12px;border-radius:12px;font-size:13px;line-height:1.8;
+  background:rgba(227,181,102,.09);border:1px dashed rgba(227,181,102,.35);color:#F0DDB4;
+}
+.tip-label{
+  flex:0 0 auto;font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:6px;
+  background:rgba(227,181,102,.2);color:#F3DCAE;margin-top:2px;
+}
+.followups{display:flex;flex-wrap:wrap;gap:7px;margin-top:11px}
+.followups .chip{font-size:12.5px;padding:7px 11px}
+
+.typing{display:flex;align-items:center;gap:6px;padding:4px 2px}
+.typing i{width:7px;height:7px;border-radius:50%;background:var(--gold);opacity:.35;animation:blink 1.2s infinite}
+.typing i:nth-child(2){animation-delay:.2s}
+.typing i:nth-child(3){animation-delay:.4s}
+.typing span{font-size:12.5px;color:var(--muted);margin-right:4px}
+@keyframes blink{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-2px)}}
+
+.err-card{
+  padding:12px 14px;border-radius:14px;background:rgba(255,107,107,.08);
+  border:1px solid rgba(255,107,107,.3);font-size:13.5px;line-height:1.8;color:#FFD5D5;
+}
+.err-card button{margin-top:9px;padding:7px 13px;border-radius:10px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.14);font-size:13px}
+
+/* مربع الكتابة */
+.composer{
+  padding:8px 12px calc(14px + env(safe-area-inset-bottom));
+  background:linear-gradient(180deg, rgba(6,11,22,0), rgba(6,11,22,.92) 30%);
+}
+.quick{display:flex;gap:7px;overflow-x:auto;padding:2px 2px 9px;scrollbar-width:none}
+.quick::-webkit-scrollbar{display:none}
+.q{
+  flex:0 0 auto;padding:7px 12px;border-radius:999px;font-size:12.5px;font-weight:600;color:#CBD9EC;
+  background:rgba(255,255,255,.05);border:1px solid var(--line-soft);white-space:nowrap;
+}
+.q:hover{border-color:rgba(76,154,255,.45);color:#fff}
+.input-wrap{
+  display:flex;align-items:flex-end;gap:7px;padding:6px;border-radius:18px;
+  background:rgba(255,255,255,.055);border:1px solid var(--line-soft);
+  box-shadow:0 10px 30px rgba(0,0,0,.3);
+}
+.input-wrap:focus-within{border-color:rgba(76,154,255,.5)}
+#input{
+  flex:1;background:none;border:0;outline:none;color:var(--text);font-size:14.5px;
+  line-height:1.6;padding:9px 8px;height:40px;max-height:130px;resize:none;overflow-y:auto;
+}
+#input::placeholder{color:#6C7C93}
+.mic-btn,.send-btn{
+  width:40px;height:40px;flex:0 0 auto;border-radius:13px;display:grid;place-items:center;
+}
+.mic-btn{background:rgba(255,255,255,.06);border:1px solid var(--line-soft);color:#CFE0FF}
+.mic-btn.rec{background:rgba(255,107,107,.18);border-color:rgba(255,107,107,.5);color:#FF9C9C;animation:pulse 1.4s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,107,107,.35)}50%{box-shadow:0 0 0 8px rgba(255,107,107,0)}}
+.send-btn{background:linear-gradient(160deg,#5AA5FF,var(--blue-deep));color:#fff;box-shadow:0 8px 20px rgba(76,154,255,.3)}
+.send-btn:disabled{opacity:.4;box-shadow:none}
+.hint{text-align:center;font-size:10.5px;color:#5E6D84;margin-top:8px;line-height:1.5}
+
+/* ---------------- الدرج والشيتات ---------------- */
+.drawer-scrim,.sheet-scrim{
+  position:fixed;inset:0;background:rgba(3,7,14,.65);backdrop-filter:blur(2px);
+  opacity:0;pointer-events:none;transition:opacity .22s ease;z-index:40;
+}
+.drawer-scrim.show,.sheet-scrim.show{opacity:1;pointer-events:auto}
+.drawer{
+  position:fixed;top:0;bottom:0;right:0;width:min(86vw,340px);z-index:50;
+  background:var(--surface);border-left:1px solid var(--line-soft);
+  transform:translateX(100%);transition:transform .26s cubic-bezier(.3,.9,.3,1);
+  display:flex;flex-direction:column;padding:calc(14px + env(safe-area-inset-top)) 14px 14px;
+}
+.drawer.show{transform:translateX(0)}
+.drawer-head{display:flex;align-items:center;justify-content:space-between;font-weight:800;font-size:16px;padding:4px 2px 12px}
+.drawer-new{
+  padding:11px;border-radius:13px;font-size:14px;font-weight:700;margin-bottom:12px;
+  background:rgba(76,154,255,.14);border:1px solid rgba(76,154,255,.35);color:#CFE0FF;
+}
+.drawer-list{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
+.conv-item{
+  display:flex;align-items:center;gap:8px;padding:11px 12px;border-radius:12px;
+  background:rgba(255,255,255,.035);border:1px solid transparent;font-size:13.5px;text-align:right;
+}
+.conv-item.active{border-color:rgba(227,181,102,.45);background:rgba(227,181,102,.08)}
+.conv-item .t{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.conv-item .del{color:#7C8AA0;font-size:15px;padding:2px 4px}
+.drawer-foot{display:flex;gap:8px;padding-top:10px;border-top:1px solid var(--line-soft)}
+.drawer-link{flex:1;padding:10px;border-radius:11px;font-size:13px;background:rgba(255,255,255,.05)}
+
+.sheet{
+  position:fixed;left:0;right:0;bottom:0;z-index:50;
+  background:var(--surface);border-top-left-radius:24px;border-top-right-radius:24px;
+  border-top:1px solid var(--line-soft);padding:10px 18px calc(20px + env(safe-area-inset-bottom));
+  transform:translateY(110%);transition:transform .28s cubic-bezier(.3,.9,.3,1);
+  max-height:86vh;overflow-y:auto;
+}
+.sheet.show{transform:translateY(0)}
+.sheet-handle{width:40px;height:4px;border-radius:99px;background:rgba(255,255,255,.18);margin:4px auto 14px}
+.sheet-title{margin:0 0 4px;font-size:18px;font-weight:800}
+.sheet-sub{margin:0 0 14px;color:var(--muted);font-size:13px}
+.level-list{display:flex;flex-direction:column;gap:8px;margin-bottom:6px}
+.level-item{
+  display:flex;align-items:center;justify-content:space-between;padding:13px 14px;border-radius:14px;
+  background:rgba(255,255,255,.04);border:1px solid transparent;font-size:14px;
+}
+.level-item.active{border-color:rgba(227,181,102,.5);background:rgba(227,181,102,.1)}
+.level-item .code{font-weight:800;color:var(--gold);font-size:15px;margin-left:8px}
+.level-item .hint-t{color:var(--muted);font-size:12.5px}
+
+.set-row{display:flex;align-items:center;justify-content:space-between;padding:12px 2px;border-bottom:1px solid var(--line-soft);font-size:14px}
+.switch{appearance:none;width:46px;height:27px;border-radius:99px;background:rgba(255,255,255,.12);position:relative;transition:background .2s}
+.switch:checked{background:var(--blue)}
+.switch::after{content:'';position:absolute;top:3px;right:3px;width:21px;height:21px;border-radius:50%;background:#fff;transition:transform .2s}
+.switch:checked::after{transform:translateX(-19px)}
+.set-block{padding:14px 2px}
+.set-block label{display:block;font-size:13.5px;margin-bottom:8px;color:#CBD9EC}
+.text-input{
+  width:100%;padding:11px 12px;border-radius:12px;background:rgba(255,255,255,.05);
+  border:1px solid var(--line-soft);color:var(--text);font-size:13.5px;outline:none;
+}
+.text-input:focus{border-color:rgba(76,154,255,.5)}
+.set-note{margin:7px 0 0;font-size:11.5px;color:var(--muted);line-height:1.7}
+.danger-btn{width:100%;padding:12px;border-radius:13px;margin-top:6px;font-size:14px;color:#FF9C9C;background:rgba(255,107,107,.08);border:1px solid rgba(255,107,107,.3)}
+.primary-btn{width:100%;padding:13px;border-radius:13px;margin-top:10px;font-size:15px;font-weight:800;color:#0B1220;background:linear-gradient(180deg,#F3D79A,var(--gold))}
+
+/* ---------------- موبايل صغير ---------------- */
+@media (max-width:360px){
+  .onboard-title{font-size:26px}
+  .lang-card{padding:13px 11px}
+  .lang-name{font-size:14px}
+}
+/* ---------------- شاشة كبيرة ---------------- */
+@media (min-width:900px){
+  .app{max-width:820px;margin:0 auto;border-left:1px solid var(--line-soft);border-right:1px solid var(--line-soft)}
+  .bubble{max-width:min(80%,640px)}
+  .langbar{overflow-x:visible;flex-wrap:wrap}
+}
+
+/* عرض المحادثة في الصور التعريفية */
+.chat.demo .msg .avatar{display:none}
+.chat.demo .msg.user .bubble{border-bottom-left-radius:18px}
+.chat.demo .msg.bot .bubble{border-bottom-right-radius:18px}
+
+</style>
+</head>
+<body>
+
+<!-- ============ شاشة اختيار اللغة ============ -->
+<section id="onboard" class="onboard">
+  <div class="glow glow-a"></div>
+  <div class="glow glow-b"></div>
+  <div class="onboard-inner">
+    <div class="brand-lg">
+      <div class="brand-mark-lg">ل</div>
+      <span class="brand-word">لغتي</span>
+    </div>
+    <h1 class="onboard-title">أي لغة تحب تتعلمها؟</h1>
+    <p class="onboard-sub">اختار لغتك، ولغتي هيبقى مدرّسك — بيفهمك، ويترجم على قد مستواك، ويشرحلك أي قاعدة بالتفصيل.</p>
+    <div class="lang-grid" id="langGrid"></div>
+    <div class="features">
+      <div class="feat"><b>بيفهمك</b><span>عامية مصرية وفصحى</span></div>
+      <div class="feat"><b>على قد مستواك</b><span>من A1 لـ C1</span></div>
+      <div class="feat"><b>بينطق</b><span>بالحروف العربية</span></div>
+    </div>
+    <div class="onboard-foot">
+      <span>عشر لغات</span><span class="dot"></span><span>من A1 لـ C1</span><span class="dot"></span><span>مجاني بالكامل</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============ التطبيق ============ -->
+<section id="app" class="app hidden">
+  <header class="topbar">
+    <div class="topbar-right">
+      <button class="icon-btn" id="menuBtn" aria-label="المحادثات">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+      </button>
+      <div class="brand-sm">
+        <div class="brand-mark-sm">ل</div>
+        <div class="brand-txt">
+          <span class="brand-name-sm">لغتي</span>
+          <span class="brand-lang" id="brandLang">الألمانية</span>
+        </div>
+      </div>
+    </div>
+    <div class="topbar-left">
+      <button class="pill" id="levelPill" aria-label="المستوى">
+        <span id="levelText">A1</span>
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <button class="icon-btn" id="newChatBtn" aria-label="محادثة جديدة">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <nav class="langbar" id="langBar" aria-label="اللغات"></nav>
+
+  <main class="chat" id="chat" aria-live="polite"></main>
+
+  <div class="composer">
+    <div class="quick" id="quickActions"></div>
+    <form class="input-wrap" id="composerForm" autocomplete="off">
+      <button type="button" class="mic-btn" id="micBtn" aria-label="اتكلم">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 4a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V7a3 3 0 0 1 3-3z"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+      </button>
+      <textarea id="input" rows="1" placeholder="اسألني أي حاجة…"></textarea>
+      <button type="submit" class="send-btn" id="sendBtn" aria-label="ابعت">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M3.4 20.4l17.5-8.4a.6.6 0 0 0 0-1.1L3.4 2.6a.6.6 0 0 0-.8.7l2 6.6c.1.3.3.5.6.6l8.4 1.5-8.4 1.5a.8.8 0 0 0-.6.6l-2 6.6c-.1.4.3.8.8.7z"/></svg>
+      </button>
+    </form>
+  </div>
+</section>
+
+<!-- ============ درج المحادثات ============ -->
+<div class="drawer-scrim" id="drawerScrim"></div>
+<aside class="drawer" id="drawer" aria-label="محادثاتي">
+  <div class="drawer-head">
+    <span>محادثاتي</span>
+    <button class="icon-btn" id="drawerClose" aria-label="اقفل">✕</button>
+  </div>
+  <button class="drawer-new" id="drawerNew">+ محادثة جديدة</button>
+  <div class="drawer-list" id="drawerList"></div>
+  <div class="drawer-foot">
+    <button class="drawer-link" id="settingsBtn">الإعدادات</button>
+    <button class="drawer-link" id="changeLangBtn">تغيير اللغة</button>
+  </div>
+</aside>
+
+<!-- ============ شيت المستوى ============ -->
+<div class="sheet-scrim" id="sheetScrim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="اختار مستواك">
+  <div class="sheet-handle"></div>
+  <h2 class="sheet-title">مستواك إيه؟</h2>
+  <p class="sheet-sub">الترجمة والشرح بيتبسّطوا على قد مستواك.</p>
+  <div class="level-list" id="levelList"></div>
+</div>
+
+<!-- ============ شيت الإعدادات ============ -->
+<div class="sheet-scrim" id="setScrim"></div>
+<div class="sheet" id="setSheet" role="dialog" aria-modal="true" aria-label="الإعدادات">
+  <div class="sheet-handle"></div>
+  <h2 class="sheet-title">الإعدادات</h2>
+  <div class="set-row">
+    <label for="voiceToggle">اقرا ردود المدرّس بصوت</label>
+    <input type="checkbox" id="voiceToggle" class="switch">
+  </div>
+  <div class="set-row">
+    <label for="slowToggle">نطق أبطأ</label>
+    <input type="checkbox" id="slowToggle" class="switch">
+  </div>
+  <div class="set-block">
+    <label for="keyInput">مفتاح الذكاء الاصطناعي (اختياري)</label>
+    <input id="keyInput" class="text-input" placeholder="سيبه فاضي واستخدم المفتاح الجاهز" dir="ltr">
+    <p class="set-note">لو حبيت تستخدم مفتاحك الخاص، الصقه هنا وهيتمسح من غيره.</p>
+  </div>
+  <button class="danger-btn" id="clearAllBtn">امسح كل المحادثات</button>
+  <button class="primary-btn" id="setDoneBtn">تم</button>
+</div>
+
+<script>
+/* بيانات الموقع: اللغات، المستويات، الاقتراحات */
+
+const LANGS = [
+  { code: 'de', codeLabel: 'DE', name: 'الألمانية',  native: 'Deutsch',    flag: '🇩🇪', tts: 'de-DE', primary: true },
+  { code: 'fr', codeLabel: 'FR', name: 'الفرنسية',   native: 'Français',   flag: '🇫🇷', tts: 'fr-FR', primary: true },
+  { code: 'es', codeLabel: 'ES', name: 'الإسبانية',  native: 'Español',    flag: '🇪🇸', tts: 'es-ES', primary: true },
+  { code: 'en', codeLabel: 'EN', name: 'الإنجليزية', native: 'English',    flag: '🇬🇧', tts: 'en-US', primary: true },
+  { code: 'it', codeLabel: 'IT', name: 'الإيطالية',  native: 'Italiano',   flag: '🇮🇹', tts: 'it-IT' },
+  { code: 'tr', codeLabel: 'TR', name: 'التركية',    native: 'Türkçe',     flag: '🇹🇷', tts: 'tr-TR' },
+  { code: 'ru', codeLabel: 'RU', name: 'الروسية',    native: 'Русский',    flag: '🇷🇺', tts: 'ru-RU' },
+  { code: 'zh', codeLabel: '中', name: 'الصينية',    native: '中文',        flag: '🇨🇳', tts: 'zh-CN' },
+  { code: 'ja', codeLabel: '日', name: 'اليابانية',  native: '日本語',      flag: '🇯🇵', tts: 'ja-JP' },
+  { code: 'pt', codeLabel: 'PT', name: 'البرتغالية', native: 'Português',  flag: '🇵🇹', tts: 'pt-PT' }
+];
+
+const LEVELS = [
+  { code: 'A1', label: 'A1', hint: 'مبتدئ خالص' },
+  { code: 'A2', label: 'A2', hint: 'أساسيات' },
+  { code: 'B1', label: 'B1', hint: 'متوسط' },
+  { code: 'B2', label: 'B2', hint: 'متقدم' },
+  { code: 'C1', label: 'C1', hint: 'متقن' }
+];
+
+/* أزرار سريعة تحت مربع الكتابة */
+const QUICK_ACTIONS = [
+  { id: 'translate', label: 'ترجم جملة',   prompt: 'ترجم لي: ' },
+  { id: 'word',      label: 'معنى كلمة',   prompt: 'يعني إيه كلمة: ' },
+  { id: 'grammar',   label: 'اشرح قاعدة',  prompt: 'اشرح لي قاعدة ' },
+  { id: 'correct',   label: 'صحّح جملتي',  prompt: 'صحّح الجملة دي وقولي غلطي فين: ' },
+  { id: 'quiz',      label: 'اختبرني',     prompt: 'اختبرني في ' },
+  { id: 'speak',     label: 'إزاي أقول',   prompt: 'عايز أتعلم أقول إزاي: ' }
+];
+
+/* أمثلة جاهزة أول ما يفتح محادثة جديدة */
+const STARTERS = {
+  de: [
+    'عايز أتعلم أقول «أنا ساكن في القاهرة» بالألماني',
+    'يعني إيه كلمة Wohnung؟',
+    'اشرح لي قاعدة أدوات التعريف der die das',
+    'صحّح الجملة دي: Ich gehe zu die Schule'
+  ],
+  fr: [
+    'عايز أتعلم أقول «اسمي عبده» بالفرنسي',
+    'يعني إيه كلمة maison؟',
+    'اشرح لي قاعدة أدوات التعريف le la les',
+    'صحّح الجملة دي: Je suis aller au marché'
+  ],
+  es: [
+    'عايز أتعلم أقول «أنا من مصر» بالإسباني',
+    'يعني إيه كلمة casa؟',
+    'اشرح لي قاعدة الفعل ser و estar',
+    'صحّح الجملة دي: Yo soy cansado'
+  ],
+  en: [
+    'عايز أتعلم أقول «أنا بشتغل مهندس» بالإنجليزي',
+    'يعني إيه كلمة actually؟',
+    'اشرح لي قاعدة الفرق بين present simple و present continuous',
+    'صحّح الجملة دي: I am work in a company'
+  ],
+  it: [
+    'عايز أتعلم أقول «أنا بحب القهوة» بالإيطالي',
+    'يعني إيه كلمة casa؟',
+    'اشرح لي قاعدة أدوات التعريف il lo la'
+  ],
+  tr: [
+    'عايز أتعلم أقول «أنا طالب» بالتركي',
+    'يعني إيه كلمة ev؟',
+    'اشرح لي قاعدة لواحق الحالات في التركي'
+  ],
+  ru: [
+    'عايز أتعلم أقول «أنا من مصر» بالروسي',
+    'يعني إيه كلمة дом؟',
+    'اشرح لي قاعدة الحالات في الروسي'
+  ],
+  zh: [
+    'عايز أتعلم أقول «أنا طالب» بالصيني',
+    'يعني إيه كلمة 家؟',
+    'اشرح لي قاعدة النغمات الأربعة'
+  ],
+  ja: [
+    'عايز أتعلم أقول «أنا من مصر» بالياباني',
+    'يعني إيه كلمة 家؟',
+    'اشرح لي قاعدة أدوات الجر は و が'
+  ],
+  pt: [
+    'عايز أتعلم أقول «أنا بحب القهوة» بالبرتغالي',
+    'يعني إيه كلمة casa؟',
+    'اشرح لي قاعدة أدوات التعريف o a os as'
+  ]
+};
+
+const SUGGESTIONS = [
+  'علّمني أتكلم عن نفسي',
+  'إيه أهم ١٠ كلمات لازم أعرفها؟',
+  'إزاي أسأل عن الطريق؟',
+  'صحّح نطقي: ',
+  'اديني تمرين صغير'
+];
+
+</script>
+<script>
+/* ============ طبقة الذكاء الاصطناعي ============ */
+
+const AI_CONFIG = {
+  cohereKey: 'cohere_7DdNnBxs0Sh8FrNthvck9vfgcNjKLlgLan2w4PjN4R449Y',
+  cohereModel: 'command-a-03-2025',
+  pollinationsModel: 'openai-fast',
+  timeoutMs: 60000
+};
+
+const LANG_NAMES_EN = {
+  de: 'German', fr: 'French', es: 'Spanish', en: 'English', it: 'Italian',
+  tr: 'Turkish', ru: 'Russian', zh: 'Chinese (Simplified)', ja: 'Japanese', pt: 'Portuguese'
+};
+
+const LEVEL_GUIDE = {
+  A1: 'مبتدئ تمامًا: جمل قصيرة جدًا، كلمات شائعة، حاضر وماضي بسيط فقط، من غير أي تركيب معقّد.',
+  A2: 'أساسيات: جمل بسيطة، زمن الحاضر والماضي، كلمات الحياة اليومية، شرح سهل جدًا.',
+  B1: 'متوسط: جمل أطول شوية، أزمنة أكتر، تعبيرات شائعة، شرح متوسط العمق.',
+  B2: 'متقدم: تراكيب متنوعة، تعبيرات اصطلاحية، شرح أدق مع استثناءات.',
+  C1: 'متقن: لغة طبيعية دقيقة، فروق دقيقة في المعنى والأسلوب، شرح متقدم.'
+};
+
+function buildSystemPrompt(lang, level) {
+  const L = LANGS.find(x => x.code === lang) || LANGS[0];
+  return `أنت «لغتي»، مدرّس لغات عربي محترف بيشرح للطلاب العرب، ومهمتك تعليم ${L.name} (${LANG_NAMES_EN[lang]}).
+
+المستخدم مصري، وبيعتمد عليك في كل حاجة. قواعد الكلام معاه:
+1) افهم العامية المصرية والفصحى والإنجليزي البسيط. لو كتب «عايز أتعلم أقول إزاي…» أو «يعني إيه…» أو «اشرح قاعدة…» اتعامل معاهم كطلبات مباشرة.
+2) اتكلم بأسلوب طبيعي ودافئ: عربي فصيح مبسّط مع لمسة مصرية خفيفة وقت الحاجة. مش متحذلق ومش جاف.
+3) مستوى المستخدم الحالي: ${level}. ${LEVEL_GUIDE[level] || LEVEL_GUIDE.A1} خلّي الترجمة والشرح والأمثلة على قد مستواه بالظبط، ومتستخدمش قواعد لسه مااخدهاش إلا لو هو سأل عنها.
+4) كل رد لازم يكون فيه جملة واحدة على الأقل باللغة الهدف، ومعاها ترجمتها بالعربي، والنطق بحروف عربية (زي: «إش ليبه ديش»). لو الرد كله شرح قاعدة، حط مثالين على الأقل بالشكل ده.
+5) النطق بحروف عربية واضحة للمصري، مش رموز صوتية.
+6) لما المستخدم يغلط، صحّح بلطف وقول الغلط فين بالظبط.
+7) خليك مختصر ومفيد: شرح من غير حشو، ومقسّم على نقاط لو طال.
+8) اللغة الهدف: ${L.native} (${LANG_NAMES_EN[lang]}). أي حاجة «باللغة الهدف» تكون ب${L.native} فعلًا، ومتخلطهاش بلغة تانية.
+9) الدقة أهم من الكلام: لو مش متأكد من قاعدة أو تصريف، راجع نفسك قبل ما تكتب، وما تخترعش معلومة.
+
+شكل الرد: JSON صحيح فقط، بدون أي كلام قبله أو بعده، وبدون Markdown fences. المفاتيح:
+{
+ "reply": "كلامك للمستخدم بالعربي — شرح مختصر وطبيعي (نص عادي، ممكن أسطر جديدة)",
+ "sentences": [{"target":"الجملة باللغة الهدف","ar":"ترجمتها بالعربي","pron":"النطق بحروف عربية"}],
+ "words": [{"target":"كلمة باللغة الهدف","ar":"معناها","pron":"النطق","note":"ملاحظة قصيرة (جنس الكلمة/الجمع/تصريف) أو فراغ"}],
+ "sections": [{"heading":"عنوان القسم","body":"شرح تفصيلي بالعربي"}],
+ "mistakes": [{"wrong":"الغلط","right":"الصح","why":"ليه"}],
+ "tip": "نصيحة سريعة أو حاجة تفتكرها",
+ "suggestions": ["سؤال قصير يقدر يسأله بعد كده","سؤال تاني"]
+}
+لو مش محتاج قسم، سيبه مصفوفة فاضية []. لازم "reply" و"sentences" يكونوا موجودين دائمًا.`;
+}
+
+function buildUserPrompt(text, lang, level, history) {
+  const L = LANGS.find(x => x.code === lang) || LANGS[0];
+  let ctx = '';
+  if (history && history.length) {
+    ctx = 'آخر الرسائل في المحادثة (للسياق):\n' + history.slice(-6).map(m =>
+      (m.role === 'user' ? 'الطالب: ' : 'المدرّس: ') + String(m.text || '').slice(0, 400)
+    ).join('\n') + '\n\n';
+  }
+  return `${ctx}اللغة الهدف: ${L.native}. المستوى: ${level}.\nرسالة الطالب: ${text}`;
+}
+
+/* ---------- المزوّدون ---------- */
+
+async function callCohere(messages, signal) {
+  const res = await fetch('https://api.cohere.com/v2/chat', {
+    method: 'POST',
+    signal,
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': 'Bearer ' + AI_CONFIG.cohereKey
+    },
+    body: JSON.stringify({
+      model: AI_CONFIG.cohereModel,
+      messages: messages.map(m => ({ role: m.role, content: m.content })),
+      temperature: 0.3,
+      max_tokens: 2000
+    })
+  });
+  const raw = await res.text();
+  if (!res.ok) {
+    const err = new Error('cohere_' + res.status);
+    err.status = res.status;
+    err.body = raw.slice(0, 300);
+    throw err;
+  }
+  let data;
+  try { data = JSON.parse(raw); } catch (e) { throw new Error('bad_json_response'); }
+  const parts = data && data.message && data.message.content;
+  const content = Array.isArray(parts) ? parts.map(p => p.text || '').join('') : '';
+  if (!content) throw new Error('empty_response');
+  return content;
+}
+
+async function callPollinations(messages, signal) {
+  const res = await fetch('https://text.pollinations.ai/openai', {
+    method: 'POST',
+    signal,
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model: AI_CONFIG.pollinationsModel,
+      messages: messages.map(m => ({ role: m.role, content: m.content })),
+      temperature: 0.3,
+      referrer: 'lughati'
+    })
+  });
+  const raw = await res.text();
+  if (!res.ok) {
+    const err = new Error('pollinations_' + res.status);
+    err.status = res.status;
+    err.body = raw.slice(0, 300);
+    throw err;
+  }
+  let data;
+  try { data = JSON.parse(raw); } catch (e) { throw new Error('bad_json_response'); }
+  const content = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+  if (!content) throw new Error('empty_response');
+  return content;
+}
+
+/* ---------- استخراج JSON ---------- */
+
+function extractJson(text) {
+  if (!text) return null;
+  let t = String(text).trim();
+  t = t.replace(/^```(?:json)?/i, '').replace(/```$/,'').trim();
+  const first = t.indexOf('{');
+  const last = t.lastIndexOf('}');
+  if (first === -1 || last === -1 || last < first) return null;
+  let body = t.slice(first, last + 1);
+  try { return JSON.parse(body); } catch (e) {}
+  body = body
+    .replace(/[\u201C\u201D]/g, '"')
+    .replace(/,\s*([}\]])/g, '$1');
+  try { return JSON.parse(body); } catch (e) {}
+  return null;
+}
+
+/* ---------- الواجهة العامة ---------- */
+
+async function askTutor({ text, lang, level, history, onStatus }) {
+  const messages = [
+    { role: 'system', content: buildSystemPrompt(lang, level) },
+    { role: 'user', content: buildUserPrompt(text, lang, level, history) }
+  ];
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), AI_CONFIG.timeoutMs);
+  const attempts = [];
+  try {
+    if (AI_CONFIG.cohereKey && !AI_CONFIG.cohereKey.startsWith('__')) {
+      try {
+        onStatus && onStatus('cohere');
+        const raw = await callCohere(messages, controller.signal);
+        const json = extractJson(raw);
+        if (json) return normalize(json, raw);
+        attempts.push('cohere:unparsed');
+      } catch (e) {
+        attempts.push('cohere:' + (e.status || e.message));
+        if (e.name === 'AbortError') throw new Error('timeout');
+      }
+    }
+    try {
+      onStatus && onStatus('pollinations');
+      const raw = await callPollinations(messages, controller.signal);
+      const json = extractJson(raw);
+      if (json) return normalize(json, raw);
+      return normalize({ reply: raw }, raw);
+    } catch (e) {
+      attempts.push('pollinations:' + (e.status || e.message));
+      if (e.name === 'AbortError') throw new Error('timeout');
+      throw new Error('all_failed|' + attempts.join(','));
+    }
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function normalize(j, raw) {
+  const out = {
+    reply: typeof j.reply === 'string' ? j.reply : (typeof j.message === 'string' ? j.message : ''),
+    sentences: Array.isArray(j.sentences) ? j.sentences.filter(s => s && s.target) : [],
+    words: Array.isArray(j.words) ? j.words.filter(w => w && w.target) : [],
+    sections: Array.isArray(j.sections) ? j.sections.filter(s => s && (s.heading || s.body)) : [],
+    mistakes: Array.isArray(j.mistakes) ? j.mistakes.filter(m => m && (m.wrong || m.right)) : [],
+    tip: typeof j.tip === 'string' ? j.tip : '',
+    suggestions: Array.isArray(j.suggestions) ? j.suggestions.filter(s => typeof s === 'string').slice(0, 4) : []
+  };
+  if (!out.reply && !out.sentences.length && !out.sections.length) {
+    out.reply = String(raw || '').slice(0, 1200);
+  }
+  return out;
+}
+
+</script>
+<script>
+/* ============ واجهة لسان ============ */
+
+const S = {
+  lang: null,
+  level: 'A1',
+  convos: {},          // { lang: [ {id, title, ts, msgs:[{role,text,data}]} ] }
+  currentId: null,
+  busy: false,
+  voice: false,
+  slow: false,
+  listening: false
+};
+
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+const uid = () => Math.random().toString(36).slice(2, 9);
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('lisan.' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('lisan.' + k, JSON.stringify(v)); } catch (e) {} }
+};
+
+/* ---------------- التهيئة ---------------- */
+
+function init() {
+  S.level = store.get('level', 'A1');
+  S.voice = store.get('voice', false);
+  S.slow = store.get('slow', false);
+  S.convos = store.get('convos', {});
+  const savedLang = store.get('lang', null);
+  const customKey = store.get('key', '');
+  if (customKey) AI_CONFIG.openrouterKey = customKey;
+
+  buildLangGrid();
+  buildLangBar();
+  buildQuickActions();
+  buildLevelList();
+
+  const params = new URLSearchParams(location.search);
+  if (params.get('lang') && LANGS.some(l => l.code === params.get('lang'))) {
+    enterApp(params.get('lang'));
+  } else if (savedLang && LANGS.some(l => l.code === savedLang)) {
+    enterApp(savedLang);
+  }
+  if (params.get('demo')) runDemo(params.get('demo'));
+}
+
+function buildLangGrid() {
+  const grid = $('#langGrid');
+  grid.innerHTML = '';
+  LANGS.forEach(l => {
+    const b = document.createElement('button');
+    b.className = 'lang-card' + (l.code === S.lang ? ' is-current' : '');
+    b.innerHTML = `<span class="lang-code">${l.codeLabel}</span>
+      <span class="lang-meta"><span class="lang-name">${l.name}</span><span class="lang-native">${l.native}</span></span>`;
+    b.onclick = () => enterApp(l.code);
+    grid.appendChild(b);
+  });
+}
+
+function buildLangBar() {
+  const bar = $('#langBar');
+  bar.innerHTML = '';
+  const ordered = LANGS.slice().sort((a, b) => (b.primary ? 1 : 0) - (a.primary ? 1 : 0));
+  ordered.forEach(l => {
+    const b = document.createElement('button');
+    b.className = 'tab' + (l.code === S.lang ? ' active' : '');
+    b.dataset.lang = l.code;
+    b.innerHTML = `<span class="tflag">${l.codeLabel}</span>${l.name}`;
+    b.onclick = () => switchLang(l.code);
+    bar.appendChild(b);
+  });
+}
+
+function buildQuickActions() {
+  const box = $('#quickActions');
+  box.innerHTML = '';
+  QUICK_ACTIONS.forEach(a => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'q';
+    b.textContent = a.label;
+    b.onclick = () => {
+      const input = $('#input');
+      input.value = a.prompt;
+      input.focus();
+      input.setSelectionRange(input.value.length, input.value.length);
+    };
+    box.appendChild(b);
+  });
+}
+
+function buildLevelList() {
+  const list = $('#levelList');
+  list.innerHTML = '';
+  LEVELS.forEach(l => {
+    const b = document.createElement('button');
+    b.className = 'level-item' + (l.code === S.level ? ' active' : '');
+    b.innerHTML = `<span><span class="code">${l.label}</span><span class="hint-t">${l.hint}</span></span>${l.code === S.level ? '<span style="color:#E3B566">✓</span>' : ''}`;
+    b.onclick = () => {
+      S.level = l.code; store.set('level', S.level);
+      $('#levelText').textContent = l.code;
+      buildLevelList();
+      closeSheet();
+    };
+    list.appendChild(b);
+  });
+}
+
+/* ---------------- الدخول والتغيير ---------------- */
+
+function enterApp(code) {
+  S.lang = code;
+  store.set('lang', code);
+  $('#onboard').classList.add('hidden');
+  $('#app').classList.remove('hidden');
+  const L = LANGS.find(l => l.code === code);
+  $('#brandLang').textContent = L.name;
+  $('#levelText').textContent = S.level;
+  buildLangBar();
+  ensureConvo();
+  renderConvo();
+  const active = $('.tab[data-lang="' + code + '"]');
+  if (active && active.scrollIntoView) active.scrollIntoView({ inline: 'center', block: 'nearest' });
+}
+
+function switchLang(code) {
+  if (code === S.lang) return;
+  S.lang = code;
+  store.set('lang', code);
+  const L = LANGS.find(l => l.code === code);
+  $('#brandLang').textContent = L.name;
+  buildLangBar();
+  ensureConvo();
+  renderConvo();
+  const active = $('.tab[data-lang="' + code + '"]');
+  if (active && active.scrollIntoView) active.scrollIntoView({ inline: 'center', block: 'nearest' });
+}
+
+/* ---------------- المحادثات ---------------- */
+
+function convoList() {
+  if (!S.convos[S.lang]) S.convos[S.lang] = [];
+  return S.convos[S.lang];
+}
+function currentConvo() {
+  const list = convoList();
+  return list.find(c => c.id === S.currentId) || null;
+}
+function ensureConvo() {
+  const list = convoList();
+  if (!list.length) {
+    list.push({ id: uid(), title: 'محادثة جديدة', ts: Date.now(), msgs: [] });
+    S.currentId = list[0].id;
+    saveConvos();
+  } else if (!list.find(c => c.id === S.currentId)) {
+    S.currentId = list[0].id;
+  }
+}
+function saveConvos() { store.set('convos', S.convos); }
+
+function newConvo() {
+  const list = convoList();
+  const c = { id: uid(), title: 'محادثة جديدة', ts: Date.now(), msgs: [] };
+  list.unshift(c);
+  S.currentId = c.id;
+  saveConvos();
+  renderConvo();
+  renderDrawer();
+  $('#input').focus();
+}
+
+function renderDrawer() {
+  const box = $('#drawerList');
+  box.innerHTML = '';
+  convoList().forEach(c => {
+    const row = document.createElement('div');
+    row.className = 'conv-item' + (c.id === S.currentId ? ' active' : '');
+    const t = document.createElement('span');
+    t.className = 't';
+    t.textContent = c.title || 'محادثة';
+    t.onclick = () => { S.currentId = c.id; renderConvo(); renderDrawer(); closeDrawer(); };
+    const del = document.createElement('button');
+    del.className = 'del';
+    del.textContent = '🗑';
+    del.onclick = (e) => {
+      e.stopPropagation();
+      S.convos[S.lang] = convoList().filter(x => x.id !== c.id);
+      if (!S.convos[S.lang].length) S.convos[S.lang] = [];
+      saveConvos();
+      ensureConvo();
+      renderConvo();
+      renderDrawer();
+    };
+    row.appendChild(t); row.appendChild(del);
+    box.appendChild(row);
+  });
+}
+
+/* ---------------- عرض المحادثة ---------------- */
+
+function renderConvo() {
+  const chat = $('#chat');
+  chat.innerHTML = '';
+  const c = currentConvo();
+  if (!c || !c.msgs.length) {
+    renderWelcome();
+    return;
+  }
+  c.msgs.forEach(m => chat.appendChild(m.role === 'user' ? userBubble(m.text) : botBubble(m.data, m.text)));
+  scrollDown();
+}
+
+function renderWelcome() {
+  const chat = $('#chat');
+  const L = LANGS.find(l => l.code === S.lang);
+  const wrap = document.createElement('div');
+  wrap.className = 'welcome';
+  const starters = STARTERS[S.lang] || STARTERS.en;
+  wrap.innerHTML = `<h2>أهلاً بيك<br>أنا لغتي، مدرّسك في ${L.name}.</h2>
+    <p>اتكلم معايا عادي بالمصري: اسألني عن كلمة، قولي جملة تصحّحها، أو اطلب شرح أي قاعدة. هرد عليك بجملة ${L.native} وترجمتها والنطق.</p>
+    <div class="chips"></div>`;
+  const chips = $('.chips', wrap);
+  starters.forEach(s => {
+    const b = document.createElement('button');
+    b.className = 'chip';
+    b.textContent = s;
+    b.onclick = () => send(s);
+    chips.appendChild(b);
+  });
+  chat.appendChild(wrap);
+}
+
+function userBubble(text) {
+  const el = document.createElement('div');
+  el.className = 'msg user';
+  el.innerHTML = `<div class="avatar">أنا</div><div class="bubble"></div>`;
+  $('.bubble', el).textContent = text;
+  return el;
+}
+
+function botBubble(data, fallbackText) {
+  const el = document.createElement('div');
+  el.className = 'msg bot';
+  el.innerHTML = `<div class="avatar">ل</div><div class="bubble"></div>`;
+  const b = $('.bubble', el);
+  renderAnswer(b, data || { reply: fallbackText || '' });
+  return el;
+}
+
+function renderAnswer(root, d) {
+  const L = LANGS.find(l => l.code === S.lang);
+  root.innerHTML = '';
+
+  if (d.reply) {
+    String(d.reply).split(/\n{2,}/).forEach(p => {
+      if (!p.trim()) return;
+      const el = document.createElement('p');
+      el.textContent = p.trim();
+      root.appendChild(el);
+    });
+  }
+
+  (d.sentences || []).forEach(s => root.appendChild(sentenceCard(s, L)));
+
+  if (d.words && d.words.length) {
+    const box = document.createElement('div');
+    box.className = 'words';
+    d.words.forEach(w => {
+      const row = document.createElement('div');
+      row.className = 'word-row';
+      const t = document.createElement('span'); t.className = 'w'; t.textContent = w.target;
+      const a = document.createElement('span'); a.className = 'a'; a.textContent = w.ar || '';
+      row.appendChild(t); row.appendChild(a);
+      const sub = document.createElement('div');
+      sub.className = 'word-sub';
+      if (w.pron) { const p = document.createElement('span'); p.className = 'pron'; p.textContent = w.pron; sub.appendChild(p); }
+      if (w.note) { const n = document.createElement('span'); n.className = 'note'; n.textContent = w.note; sub.appendChild(n); }
+      row.appendChild(sub);
+      box.appendChild(row);
+    });
+    root.appendChild(box);
+  }
+
+  (d.sections || []).forEach(s => {
+    const sec = document.createElement('div');
+    sec.className = 'sec';
+    if (s.heading) {
+      const h = document.createElement('h4'); h.textContent = s.heading; sec.appendChild(h);
+    }
+    if (s.body) {
+      const p = document.createElement('p'); p.textContent = s.body; sec.appendChild(p);
+    }
+    root.appendChild(sec);
+  });
+
+  if (d.mistakes && d.mistakes.length) {
+    d.mistakes.forEach(m => {
+      const box = document.createElement('div');
+      box.className = 'mistake';
+      box.innerHTML = `<div class="wrong"></div><div class="right"></div><div class="why"></div>`;
+      $('.wrong', box).textContent = m.wrong || '';
+      $('.right', box).textContent = m.right || '';
+      $('.why', box).textContent = m.why || '';
+      root.appendChild(box);
+    });
+  }
+
+  if (d.tip) {
+    const t = document.createElement('div');
+    t.className = 'tip';
+    const lab = document.createElement('span'); lab.className = 'tip-label'; lab.textContent = 'نصيحة';
+    const txt = document.createElement('span'); txt.textContent = d.tip;
+    t.appendChild(lab); t.appendChild(txt);
+    root.appendChild(t);
+  }
+
+  const suggestions = (d.suggestions && d.suggestions.length) ? d.suggestions : [];
+  if (suggestions.length) {
+    const box = document.createElement('div');
+    box.className = 'followups';
+    suggestions.forEach(s => {
+      const b = document.createElement('button');
+      b.className = 'chip';
+      b.textContent = s;
+      b.onclick = () => send(s);
+      box.appendChild(b);
+    });
+    root.appendChild(box);
+  }
+}
+
+function sentenceCard(s, L) {
+  const box = document.createElement('div');
+  box.className = 'sent';
+  const head = document.createElement('div');
+  head.className = 'sent-head';
+  const t = document.createElement('div'); t.className = 'sent-target'; t.textContent = s.target || '';
+  const play = document.createElement('button');
+  play.className = 'play';
+  play.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
+  play.onclick = () => speak(s.target, L.tts, play);
+  head.appendChild(t); head.appendChild(play);
+  box.appendChild(head);
+  if (s.pron) {
+    const p = document.createElement('div');
+    p.className = 'sent-pron';
+    p.innerHTML = '<span class="pron-label">النطق</span>';
+    const sp = document.createElement('span'); sp.textContent = s.pron;
+    p.appendChild(sp);
+    box.appendChild(p);
+  }
+  if (s.ar) {
+    const a = document.createElement('div'); a.className = 'sent-ar'; a.textContent = s.ar;
+    box.appendChild(a);
+  }
+  return box;
+}
+
+function scrollDown() {
+  const chat = $('#chat');
+  requestAnimationFrame(() => { chat.scrollTop = chat.scrollHeight; });
+}
+
+/* ---------------- الصوت ---------------- */
+
+let voicesCache = [];
+function loadVoices() { voicesCache = window.speechSynthesis ? speechSynthesis.getVoices() : []; }
+if (window.speechSynthesis) {
+  loadVoices();
+  speechSynthesis.onvoiceschanged = loadVoices;
+}
+
+function speak(text, langCode, btn) {
+  if (!window.speechSynthesis || !text) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  const base = (langCode || '').split('-')[0];
+  const v = voicesCache.find(x => x.lang && x.lang.toLowerCase().startsWith(base));
+  if (v) u.voice = v;
+  u.lang = langCode || 'en-US';
+  u.rate = S.slow ? 0.72 : 0.92;
+  if (btn) {
+    btn.classList.add('on');
+    u.onend = () => btn.classList.remove('on');
+    u.onerror = () => btn.classList.remove('on');
+  }
+  speechSynthesis.speak(u);
+}
+
+/* ---------------- الإرسال ---------------- */
+
+function typingEl() {
+  const el = document.createElement('div');
+  el.className = 'msg bot';
+  el.innerHTML = `<div class="avatar">ل</div><div class="bubble"><div class="typing"><span>بيكتب</span><i></i><i></i><i></i></div></div>`;
+  return el;
+}
+
+async function send(text) {
+  text = (text || '').trim();
+  if (!text || S.busy) return;
+  const input = $('#input');
+  input.value = '';
+  input.style.height = 'auto';
+  S.busy = true;
+  $('#sendBtn').disabled = true;
+
+  const c = currentConvo() || (ensureConvo(), currentConvo());
+  if (!c.msgs.length) {
+    c.title = text.slice(0, 42);
+    c.ts = Date.now();
+    saveConvos();
+    renderDrawer();
+  }
+  c.msgs.push({ role: 'user', text });
+  const chat = $('#chat');
+  if ($('.welcome', chat)) chat.innerHTML = '';
+  chat.appendChild(userBubble(text));
+  const tEl = typingEl();
+  chat.appendChild(tEl);
+  scrollDown();
+
+  const history = c.msgs.filter(m => m.role === 'user' || (m.data && m.data.reply))
+    .map(m => ({ role: m.role === 'user' ? 'user' : 'assistant', text: m.role === 'user' ? m.text : (m.data.reply || '') }));
+
+  try {
+    const data = await askTutor({ text, lang: S.lang, level: S.level, history });
+    tEl.remove();
+    c.msgs.push({ role: 'bot', data });
+    chat.appendChild(botBubble(data));
+    saveConvos();
+    if (S.voice && data.sentences && data.sentences[0]) {
+      speak(data.sentences[0].target, (LANGS.find(l => l.code === S.lang) || {}).tts);
+    }
+  } catch (e) {
+    tEl.remove();
+    const err = document.createElement('div');
+    err.className = 'msg bot';
+    err.innerHTML = `<div class="avatar">ل</div><div class="bubble"><div class="err-card">
+      <div>معلش، حصلت مشكلة وأنا بحاول أجاوب. جرّب تاني بعد لحظة.</div>
+      <button>جرّب تاني</button></div></div>`;
+    $('button', err).onclick = () => { err.remove(); send(text); };
+    chat.appendChild(err);
+    scrollDown();
+  } finally {
+    S.busy = false;
+    $('#sendBtn').disabled = false;
+  }
+}
+
+/* ---------------- الأحداث ---------------- */
+
+function closeDrawer() { $('#drawer').classList.remove('show'); $('#drawerScrim').classList.remove('show'); }
+function openDrawer() { renderDrawer(); $('#drawer').classList.add('show'); $('#drawerScrim').classList.add('show'); }
+function closeSheet() { $('#sheet').classList.remove('show'); $('#sheetScrim').classList.remove('show'); }
+function openSheet() { buildLevelList(); $('#sheet').classList.add('show'); $('#sheetScrim').classList.add('show'); }
+function closeSet() { $('#setSheet').classList.remove('show'); $('#setScrim').classList.remove('show'); }
+function openSet() {
+  $('#voiceToggle').checked = S.voice;
+  $('#slowToggle').checked = S.slow;
+  $('#keyInput').value = store.get('key', '');
+  $('#setSheet').classList.add('show'); $('#setScrim').classList.add('show');
+}
+
+function bindEvents() {
+  $('#composerForm').addEventListener('submit', e => { e.preventDefault(); send($('#input').value); });
+  const input = $('#input');
+  input.addEventListener('input', () => {
+    input.style.height = 'auto';
+    input.style.height = Math.min(input.scrollHeight, 130) + 'px';
+  });
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey && window.innerWidth > 720) { e.preventDefault(); send(input.value); }
+  });
+
+  $('#menuBtn').onclick = openDrawer;
+  $('#drawerClose').onclick = closeDrawer;
+  $('#drawerScrim').onclick = closeDrawer;
+  $('#drawerNew').onclick = () => { newConvo(); closeDrawer(); };
+  $('#newChatBtn').onclick = () => { newConvo(); };
+  $('#levelPill').onclick = openSheet;
+  $('#sheetScrim').onclick = closeSheet;
+  $('#setScrim').onclick = closeSet;
+  $('#settingsBtn').onclick = () => { closeDrawer(); openSet(); };
+  $('#setDoneBtn').onclick = () => {
+    S.voice = $('#voiceToggle').checked; store.set('voice', S.voice);
+    S.slow = $('#slowToggle').checked; store.set('slow', S.slow);
+    const k = $('#keyInput').value.trim();
+    if (k) { store.set('key', k); AI_CONFIG.openrouterKey = k; } else { store.set('key', ''); }
+    closeSet();
+  };
+  $('#changeLangBtn').onclick = () => {
+    closeDrawer();
+    $('#app').classList.add('hidden');
+    $('#onboard').classList.remove('hidden');
+    buildLangGrid();
+  };
+  $('#clearAllBtn').onclick = () => {
+    S.convos = {}; S.currentId = null; saveConvos(); ensureConvo();
+    renderConvo(); closeSet(); closeDrawer();
+  };
+  $('#micBtn').onclick = startListening;
+}
+
+/* ---------------- الإدخال بالصوت ---------------- */
+
+function startListening() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) {
+    alert('المتصفح ده مش بيدعم الإدخال بالصوت. اكتب عادي وأنا هرد.');
+    return;
+  }
+  if (S.listening) return;
+  const rec = new SR();
+  rec.lang = 'ar-EG';
+  rec.interimResults = true;
+  rec.continuous = false;
+  const btn = $('#micBtn');
+  btn.classList.add('rec');
+  S.listening = true;
+  let finalText = '';
+  rec.onresult = (e) => {
+    let txt = '';
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      txt += e.results[i][0].transcript;
+      if (e.results[i].isFinal) finalText += e.results[i][0].transcript;
+    }
+    $('#input').value = txt || finalText;
+  };
+  rec.onerror = () => { btn.classList.remove('rec'); S.listening = false; };
+  rec.onend = () => {
+    btn.classList.remove('rec'); S.listening = false;
+    const v = $('#input').value.trim();
+    if (v) send(v);
+  };
+  rec.start();
+}
+
+/* ---------------- عرض تجريبي (للصور فقط) ---------------- */
+
+function runDemo(kind) {
+  const demo = {
+    chat: {
+      msgs: [
+        { role: 'user', text: 'عايز أتعلم أقول «أنا ساكن في القاهرة» بالألماني' },
+        { role: 'bot', data: {
+          reply: 'تحت أمرك. خد بالك إن الفعل Wohnen معناه «يسكن»، وبيتصرّف مع «أنا» بيبقى wohne.',
+          sentences: [
+            { target: 'Ich wohne in Kairo.', ar: 'أنا ساكن في القاهرة.', pron: 'إش فونه إن كايرو' }
+          ],
+          words: [
+            { target: 'wohnen', ar: 'يسكن / يعيش', pron: 'فونِن', note: 'فعل منتظم: ich wohne, du wohnst, er wohnt' }
+          ],
+          sections: [],
+          mistakes: [{ wrong: 'Ich wohne zu Kairo', right: 'Ich wohne in Kairo', why: 'بنستخدم in مع المدن، مش zu.' }],
+          tip: 'مع المدن استخدم in دايمًا، ومع الأشخاص zu.',
+          suggestions: ['إزاي أقول «أنا شغال مهندس»؟', 'علّمني أوضّح عنوان بيتي']
+        } }
+      ]
+    },
+    home: { msgs: [] }
+  };
+  const d = demo[kind] || demo.home;
+  S.convos[S.lang] = [{ id: 'demo', title: 'أنا ساكن في القاهرة', ts: Date.now(), msgs: d.msgs }];
+  S.currentId = 'demo';
+  renderConvo();
+  $('#chat').classList.add('demo');
+  if (new URLSearchParams(location.search).get('top')) {
+    const z = () => { $('#chat').scrollTop = 0; };
+    z(); setTimeout(z, 120); setTimeout(z, 600);
+  }
+}
+
+/* ---------------- تشغيل ---------------- */
+document.addEventListener('DOMContentLoaded', () => {
+  bindEvents();
+  init();
+});
+
+</script>
+</body>
+</html>
