@@ -691,7 +691,7 @@ async function callCohere(messages, signal) {
       model: AI_CONFIG.cohereModel,
       messages: messages.map(m => ({ role: m.role, content: m.content })),
       temperature: 0.3,
-      max_tokens: 2000
+      max_tokens: 3000
     })
   });
   const raw = await res.text();
@@ -835,6 +835,10 @@ async function askTutor({ text, lang, level, history, onStatus }) {
           return out;
         }
         attempts.push('cohere:unparsed');
+        if (raw && raw.trim()) {
+          const plain = raw.replace(/```[a-z]*/gi, '').replace(/```/g, '').trim();
+          return normalize({ reply: plain }, plain);
+        }
       } catch (e) {
         attempts.push('cohere:' + (e.status || e.message));
         if (e.name === 'AbortError') throw new Error('timeout');
