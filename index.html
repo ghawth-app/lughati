@@ -650,6 +650,8 @@ function buildSystemPrompt(lang, level) {
 7) خليك مختصر ومفيد: شرح من غير حشو، ومقسّم على نقاط لو طال.
 8) اللغة الهدف: ${L.native} (${LANG_NAMES_EN[lang]}). أي حاجة «باللغة الهدف» تكون ب${L.native} فعلًا، ومتخلطهاش بلغة تانية.
 9) الدقة أهم من الكلام: لو مش متأكد من قاعدة أو تصريف، راجع نفسك قبل ما تكتب، وما تخترعش معلومة.
+10) كل الشرح والحوار بالعربي فقط. اللغة الأجنبية التانية الوحيدة المسموح بيها هي ${L.native} في الأمثلة والكلمات. ممنوع تمامًا أي كلمة أو جملة بلغة تالتة (لا روسي ولا صيني ولا أي حاجة).
+11) متستخدمش علامات Markdown زي ** أو # — اكتب نص عادي نضيف.
 
 شكل الرد: JSON صحيح فقط، بدون أي كلام قبله أو بعده، وبدون Markdown fences. المفاتيح:
 {
@@ -751,6 +753,30 @@ function extractJson(text) {
   return null;
 }
 
+/* ---------- فحص إن الرد مفيهوش لغة غريبة ---------- */
+
+const SCRIPT_TESTS = {
+  cyrillic: /[\u0400-\u04FF]/,
+  cjk: /[\u4E00-\u9FFF]/,
+  kana: /[\u3040-\u30FF]/,
+  arabic: /[\u0600-\u06FF]/
+};
+
+function looksOffLanguage(data, lang) {
+  const target = lang;
+  const texts = [];
+  if (data.reply) texts.push(data.reply);
+  (data.sections || []).forEach(x => texts.push(x.body || '', x.heading || ''));
+  (data.tip ? texts.push(data.tip) : null);
+  (data.mistakes || []).forEach(m => texts.push(m.why || ''));
+  const joined = texts.join(' ');
+  let bad = false;
+  if (target !== 'ru' && SCRIPT_TESTS.cyrillic.test(joined)) bad = true;
+  if (target !== 'zh' && target !== 'ja' && SCRIPT_TESTS.cjk.test(joined)) bad = true;
+  if (target !== 'ja' && SCRIPT_TESTS.kana.test(joined)) bad = true;
+  return bad;
+}
+
 /* ---------- الواجهة العامة ---------- */
 
 async function askTutor({ text, lang, level, history, onStatus }) {
@@ -766,8 +792,23 @@ async function askTutor({ text, lang, level, history, onStatus }) {
       try {
         onStatus && onStatus('cohere');
         const raw = await callCohere(messages, controller.signal);
-        const json = extractJson(raw);
-        if (json) return normalize(json, raw);
+        let json = extractJson(raw);
+        if (json) {
+          let out = normalize(json, raw);
+          if (looksOffLanguage(out, lang)) {
+            attempts.push('cohere:wrong_language');
+            const retryMsgs = messages.concat([
+              { role: 'assistant', content: raw.slice(0, 600) },
+              { role: 'user', content: 'ردك فيه لغة تانية غير المطلوبة. أعد نفس الإجابة بالكامل، بالشرح العربي فقط والأمثلة باللغة الهدف فقط، وبصيغة JSON.' }
+            ]);
+            try {
+              const raw2 = await callCohere(retryMsgs, controller.signal);
+              const json2 = extractJson(raw2);
+              if (json2) out = normalize(json2, raw2);
+            } catch (e2) { /* نكمل بالرد الأول */ }
+          }
+          return out;
+        }
         attempts.push('cohere:unparsed');
       } catch (e) {
         attempts.push('cohere:' + (e.status || e.message));
@@ -1057,6 +1098,20 @@ function botBubble(data, fallbackText) {
   return el;
 }
 
+function richText(el, text) {
+  const parts = String(text).split(/\*\*/);
+  parts.forEach((part, i) => {
+    if (!part) return;
+    if (i % 2 === 1) {
+      const b = document.createElement('strong');
+      b.textContent = part;
+      el.appendChild(b);
+    } else {
+      el.appendChild(document.createTextNode(part));
+    }
+  });
+}
+
 function renderAnswer(root, d) {
   const L = LANGS.find(l => l.code === S.lang);
   root.innerHTML = '';
@@ -1065,7 +1120,7 @@ function renderAnswer(root, d) {
     String(d.reply).split(/\n{2,}/).forEach(p => {
       if (!p.trim()) return;
       const el = document.createElement('p');
-      el.textContent = p.trim();
+      richText(el, p.trim());
       root.appendChild(el);
     });
   }
@@ -1098,7 +1153,7 @@ function renderAnswer(root, d) {
       const h = document.createElement('h4'); h.textContent = s.heading; sec.appendChild(h);
     }
     if (s.body) {
-      const p = document.createElement('p'); p.textContent = s.body; sec.appendChild(p);
+      const p = document.createElement('p'); richText(p, s.body); sec.appendChild(p);
     }
     root.appendChild(sec);
   });
