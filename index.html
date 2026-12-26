@@ -808,7 +808,7 @@ function normalize(j, raw) {
 
 </script>
 <script>
-/* ============ واجهة لسان ============ */
+/* ============ واجهة لغتي ============ */
 
 const S = {
   lang: null,
@@ -838,7 +838,7 @@ function init() {
   S.convos = store.get('convos', {});
   const savedLang = store.get('lang', null);
   const customKey = store.get('key', '');
-  if (customKey) AI_CONFIG.openrouterKey = customKey;
+  if (customKey) AI_CONFIG.cohereKey = customKey;
 
   buildLangGrid();
   buildLangBar();
@@ -1296,7 +1296,7 @@ function bindEvents() {
     S.voice = $('#voiceToggle').checked; store.set('voice', S.voice);
     S.slow = $('#slowToggle').checked; store.set('slow', S.slow);
     const k = $('#keyInput').value.trim();
-    if (k) { store.set('key', k); AI_CONFIG.openrouterKey = k; } else { store.set('key', ''); }
+    if (k) { store.set('key', k); AI_CONFIG.cohereKey = k; } else { store.set('key', ''); }
     closeSet();
   };
   $('#changeLangBtn').onclick = () => {
