@@ -777,6 +777,26 @@ function looksOffLanguage(data, lang) {
   return bad;
 }
 
+function hasForeignScript(text, lang) {
+  const t = String(text || '');
+  if (lang !== 'ru' && SCRIPT_TESTS.cyrillic.test(t)) return true;
+  if (lang !== 'zh' && lang !== 'ja' && SCRIPT_TESTS.cjk.test(t)) return true;
+  if (lang !== 'ja' && SCRIPT_TESTS.kana.test(t)) return true;
+  return false;
+}
+
+/* لو لسه فيه لغة غريبة بعد إعادة المحاولة: نشيل الأجزاء الغلط ونسيب المفيد */
+function sanitizeOffLanguage(data, lang) {
+  const out = Object.assign({}, data);
+  out.sections = (data.sections || []).filter(x => !hasForeignScript(x.body, lang) && !hasForeignScript(x.heading, lang));
+  out.mistakes = (data.mistakes || []).filter(m => !hasForeignScript(m.why, lang));
+  if (hasForeignScript(out.tip, lang)) out.tip = '';
+  if (hasForeignScript(out.reply, lang)) {
+    out.reply = 'تحت أمرك. دي الجملة والشرح:';
+  }
+  return out;
+}
+
 /* ---------- الواجهة العامة ---------- */
 
 async function askTutor({ text, lang, level, history, onStatus }) {
@@ -797,15 +817,20 @@ async function askTutor({ text, lang, level, history, onStatus }) {
           let out = normalize(json, raw);
           if (looksOffLanguage(out, lang)) {
             attempts.push('cohere:wrong_language');
-            const retryMsgs = messages.concat([
-              { role: 'assistant', content: raw.slice(0, 600) },
-              { role: 'user', content: 'ردك فيه لغة تانية غير المطلوبة. أعد نفس الإجابة بالكامل، بالشرح العربي فقط والأمثلة باللغة الهدف فقط، وبصيغة JSON.' }
-            ]);
+            const retryMsgs = [
+              messages[0],
+              { role: 'user', content: messages[1].content + '\n\nمهم جدًا: اكتب الشرح بالعربي فقط، والأمثلة باللغة الهدف فقط. ممنوع أي لغة تانية خالص. أعد الرد كامل بصيغة JSON.' }
+            ];
             try {
               const raw2 = await callCohere(retryMsgs, controller.signal);
               const json2 = extractJson(raw2);
-              if (json2) out = normalize(json2, raw2);
+              if (json2) {
+                const out2 = normalize(json2, raw2);
+                if (!looksOffLanguage(out2, lang)) return out2;
+                out = out2;
+              }
             } catch (e2) { /* نكمل بالرد الأول */ }
+            return sanitizeOffLanguage(out, lang);
           }
           return out;
         }
